@@ -2,7 +2,7 @@
 
 Construction et analyse d'un corpus de documents de Hacker News et d'Arxiv sur la thématique `climate`
 
-⚠️⚠️⚠️ ÉTAT ACTUELLE : TD 3 et 4 (acquisition, classes, sauvegarde et chargement)
+⚠️⚠️⚠️ ÉTAT ACTUELLE : TD 4
 
 ## Installation et exécution
 
@@ -19,14 +19,14 @@ Supprimez `corpus.csv` pour retélécharger les données.
 
 | Fichier | Rôle |
 |---|---|
-| `Document.py` | un document (titre, auteur, date, url, texte, origine) |
+| `Document.py` | un document |
 | `Author.py` | un auteur et sa production (`id -> Document`) |
 | `Corpus.py` | ensemble des documents et des auteurs, tris, `save` / `load` en CSV |
 | `main.py` | acquisition Hacker News + Arxiv, stat (TD 3), stat d'un auteur |
-| `corpus.csv` | données sauvegardées (tabulation) |
+| `corpus.csv` | données sauvegardées |
 
-- Document.py, Author.py, Corpus.py : copiés tels quels depuis TD34
-- main.py : reprend le code du notebook TD34
+- Document.py, Author.py, Corpus.py : TD 3 & 4
+- main.py : reprend le code du notebook TD 3 & 4
 - corpus.csv : dans le dépôt.
 
 ## Versions (tags Git) - A FAIRE PLUS TARD EN FIN DE SÉANCE
@@ -53,4 +53,4 @@ git tag -d v1            # supprimer un tag en local (si erreur)
 git push origin :v1      # supprimer ce tag sur GitHub
 ```
 
-Sur GitHub, les tags apparaissent dans l'onglet "Releases / Tags" du dépôt et chacun peut être téléchargé en archive .zip.
+Sur GitHub, les tags sont dans l'onglet "Releases / Tags" du dépôt et peuvent être téléchargé en .zip.
