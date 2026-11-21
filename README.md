@@ -2,7 +2,7 @@
 
 Construction et analyse d'un corpus de documents de Hacker News et d'Arxiv sur la thématique `climate`
 
-⚠️⚠️⚠️ ÉTAT ACTUELLE : TD 4
+État actuel : TD 5 (version v1)
 
 ## Installation et exécution
 
@@ -19,17 +19,27 @@ Supprimez `corpus.csv` pour retélécharger les données.
 
 | Fichier | Rôle |
 |---|---|
-| `Document.py` | un document |
+| `Document.py` | classe mère `Document` + classes filles `HackerNewsDocument` et `ArxivDocument` |
+| `DocumentFactory.py` | patron Factory : crée le bon type de document selon la source |
 | `Author.py` | un auteur et sa production (`id -> Document`) |
-| `Corpus.py` | ensemble des documents et des auteurs, tris, `save` / `load` en CSV |
-| `main.py` | acquisition Hacker News + Arxiv, stat (TD 3), stat d'un auteur |
+| `Corpus.py` | ensemble des documents et des auteurs (Singleton), tris, `save` / `load` en CSV |
+| `main.py` | acquisition Hacker News + Arxiv, stats (TD 3), stats d'un auteur, démo TD 5 |
 | `corpus.csv` | données sauvegardées |
 
-- Document.py, Author.py, Corpus.py : TD 3 & 4
-- main.py : reprend le code du notebook TD 3 & 4
-- corpus.csv : dans le dépôt.
+- Document.py, Author.py, Corpus.py : TD 3 & 4, complétés au TD 5 (héritage, Singleton)
+- DocumentFactory.py : TD 5
+- main.py : reprend le code du notebook TD 3 & 4, plus une partie TD 5
+- corpus.csv : dans le dépôt, avec le type de chaque document, le nb de commentaires (Hacker News) et les co-auteurs (Arxiv).
 
-## Versions (tags Git) - A FAIRE PLUS TARD EN FIN DE SÉANCE
+## TD 5 : héritage et patrons de conception
+
+- `HackerNewsDocument` ajoute le nombre de commentaires (`num_comments` de l'API), `ArxivDocument` les co-auteurs (le 1er auteur reste dans `auteur`).
+- `type` est un champ de `Document`, renseigné par les classes filles et lu via `getType()`.
+- `Corpus.add` n'a pas changé : grâce au polymorphisme il accepte les deux types de documents.
+- `Corpus` est un Singleton (via `__new__`) : `Corpus("x") is Corpus("y")` vaut `True`.
+- `DocumentFactory.create_document("Arxiv", ...)` est utilisé par `main.py` et par `Corpus.load`.
+
+## Versions (tags Git)
 
 Le rendu demande trois versions, marquées par des tags :
 

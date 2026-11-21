@@ -1,9 +1,9 @@
-"""TD 3-4 : construction d'un corpus Hacker News + Arxiv, sauvegarde et stats"""
+"""TD 3 à 5 : construction d'un corpus Hacker News + Arxiv, sauvegarde, stats et héritage"""
 import json, os, urllib.request, xmltodict
 from html import unescape
 from urllib.parse import urlencode
 from Corpus import Corpus
-from Document import Document
+from DocumentFactory import DocumentFactory
 
 THEMATIQUE = "climate"
 NB_DOCS = 50
@@ -18,13 +18,14 @@ def charger_hackernews(corpus):
         # story_text est absent pour les posts qui ne sont qu'un lien => on prend le titre
         texte = hit.get("story_text") or hit.get("title") or ""
         auteur = hit.get("author") or ""
-        doc = Document(
+        doc = DocumentFactory.create_document(
+            "HackerNews",
             titre=hit.get("title") or "",
             auteur=auteur,
             date=hit.get("created_at"),
             url=hit.get("url") or f"https://news.ycombinator.com/item?id={hit['objectID']}",
             texte=unescape(texte.replace("<p>", " ")),
-            origine="hackernews",
+            nb_commentaires=hit.get("num_comments") or 0,
         )
         corpus.add(doc, [auteur] if auteur else [])
 
@@ -41,13 +42,14 @@ def charger_arxiv(corpus):
         if isinstance(auteurs, dict):  # un seul auteur => dict au lieu d'une liste
             auteurs = [auteurs]
         noms = [a["name"] for a in auteurs]
-        doc = Document(
+        doc = DocumentFactory.create_document(
+            "Arxiv",
             titre=" ".join(entry["title"].split()),
-            auteur=", ".join(noms),
+            auteur=noms[0] if noms else "",
             date=entry.get("published"),
             url=entry["id"],
             texte=entry["summary"].replace("\n", " "),
-            origine="arxiv",
+            co_auteurs=noms[1:],
         )
         corpus.add(doc, noms)
 
@@ -57,10 +59,8 @@ def stats_auteur(corpus, nom):
     if nom not in corpus.authors:
         print(f"Auteur inconnu : {nom!r}")
         return
-    docs = list(corpus.authors[nom].production.values())
-    moy_mots = sum(len(d.texte.split()) for d in docs) / len(docs)
-    moy_car = sum(len(d.texte) for d in docs) / len(docs)
-    print(f"{nom} : {len(docs)} document(s), {moy_mots:.1f} mots et {moy_car:.1f} caractères en moyenne")
+    aut = corpus.authors[nom]
+    print(f"{nom} : {aut.ndoc} document(s), {aut.taille_moyenne():.1f} mots en moyenne")
 
 
 corpus = Corpus(THEMATIQUE)
@@ -87,6 +87,22 @@ print("\n5 documents les plus récents :")
 corpus.afficher_par_date(5)
 print("\n5 premiers titres (ordre alphabétique) :")
 corpus.afficher_par_titre(5)
+
+# ---- TD5 ----
+# 4.1 : corpus est un singleton, on récupère toujours le même objet
+print("\nSingleton :", Corpus("autre nom") is corpus)
+
+# 3.2 : chaque document connaît sa source via getType()
+nb_par_type = {}
+exemples = {} # un document de chaque type
+for d in corpus.id2doc.values():
+    nb_par_type[d.getType()] = nb_par_type.get(d.getType(), 0) + 1
+    exemples.setdefault(d.getType(), d)
+print("Documents par source :", nb_par_type)
+
+# __str__ propre à chaque classe fille (polymorphisme)
+for d in exemples.values():
+    print(d)
 
 print()
 stats_auteur(corpus, input("Nom de l'auteur : ").strip())
