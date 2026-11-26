@@ -1,5 +1,6 @@
 import json, pandas as pd
 from datetime import datetime, timezone
+import re
 
 from Author import Author
 from DocumentFactory import DocumentFactory
@@ -18,6 +19,7 @@ class Corpus:
     TD5 4.1 : patron Singleton, Corpus(...) renvoie la même instance"""
 
     _instance = None
+    _chaine_de_caractères = None
 
     def __new__(cls, *args, **kwargs):
         if cls._instance is None:
@@ -38,6 +40,9 @@ class Corpus:
     def add(self, doc, noms_auteurs):
         """Ajoute un document (id généré) et le rattache à ses auteurs
         TD5 3.1 : marche avec n'importe quelle classe fille de Document"""
+        # je vide la _chaine_de_caractères pour forcer éviter que search ne prenne pas en compte les nouveaux documents
+        # j'ai été obligé de mettre type(self) car self. modifie l'attribut de l'instance et pas celui de la classe donc search voyait pas la modification
+        type(self)._chaine_de_caractères = None
         id_doc = self.ndoc
         self.id2doc[id_doc] = doc
         self.ndoc += 1
@@ -108,3 +113,79 @@ class Corpus:
         return (
             f"Corpus {self.nom!r} : {self.ndoc} documents, {self.naut} auteurs\n"
             f"Premiers titres : " + " ; ".join(d.titre[:40] for d in list(self.id2doc.values())[:3]))
+
+
+    def _get_chaine_de_caractères(self):
+        """ Vu qu'on a besoin de la _chaine_de_caractères pour search et concorde autant le faire dans une seule fonction """
+        if type(self)._chaine_de_caractères is None:
+            # je crée la _chaine_de_caractères à partir de tous les textes des documents du corpus
+            chaine = " ".join(doc.texte for doc in self.id2doc.values())
+            # pour éviter les espaces multiples, sub les remplace par un seul espace
+            type(self)._chaine_de_caractères = re.sub(r"\s+", " ", chaine)
+        return type(self)._chaine_de_caractères
+
+    def search(self, pattern):
+        """ Retourne les passages des documents contenant le mot-clef entré en paramètre en untilisant _chaine_de_caractères"""
+        # je récupère la _chaine_de_caractères
+        chaine = self._get_chaine_de_caractères()
+
+        regex = re.compile(r".{0,30}\b" + re.escape(pattern) + r"\b.{0,30}", re.IGNORECASE)
+        # je renvoie les passages contenant le mot-clef entré en paramètre
+        resultats = regex.findall(chaine)
+        return resultats
+
+    def concorde(self, expression, taille_contexte):
+        """ Construit un concordancier pour une expression donnée """
+
+        chaine = self._get_chaine_de_caractères()
+
+        # Les parenthèses forment des groupes pour remplir chaque colonne du DataFrame, voir documentation 
+        regex = re.compile(r"(.{0," + str(taille_contexte) + r"}\b)" + "(" + re.escape(expression) + ")" + r"(\b.{0," + str(taille_contexte) + "})", re.IGNORECASE)
+        resultats = regex.findall(chaine)
+        tab_resultat = pd.DataFrame(resultats, columns=["Contexte Gauche", "Motif trouvé", "Contexte Droit"])
+        return tab_resultat
+
+    @staticmethod
+    def supprimer_balises(texte):
+        """Prend une chaîne de caractères et supprime toutes les balises HTML"""
+
+        # une balise html commence par <, se poursuit par une suite de caractères qui ne sont pas >, et se termine par le caractère >
+        chaine = re.sub(r"<[^>]+>", " ", texte)
+        return chaine
+
+    @staticmethod
+    def nettoyer_texte(texte):
+        """Prend une chaîne de caractères en entrée et lui applique une chaîne de traitements"""
+        # supprime les balises HTML
+        texte = Corpus.supprimer_balises(texte)
+        # met le texte en minuscules
+        texte = texte.lower()
+        # remplace les passages à la ligne par un espace
+        texte = texte.replace("\n", " ")
+        # remplace les ponctuations et les chiffres à l'aide d'expressions régulières appropriées
+        texte = re.sub(r"[^a-z\s]", " ", texte)
+        # .strip supprime les espaces en début et fin de chaîne
+        return texte.strip()
+
+    def stats(self, n):
+        """Affiche le nombre de mots différents dans le corpus et les n mots les plus fréquents (n en paramètre)"""
+        nb_docs = {}
+        count = {}
+
+        for doc in self.id2doc.values():
+            texte = self.nettoyer_texte(doc.texte)
+            mots = re.split(r"\s+", texte)
+            for mot in mots:
+                count[mot] = count.get(mot, 0) + 1
+            for mot in set(mots):
+                nb_docs[mot] = nb_docs.get(mot, 0) + 1
+        #  pour pas avoir "" comme mot dans le vocabulaire
+        count.pop("", None)
+        nb_docs.pop("", None)
+
+        freq = pd.DataFrame(list(count.items()), columns=[ "mot", "term frequency"])
+        freq["document frequency"] = freq["mot"].map(nb_docs)
+
+        print(f"Nombre de mots différents dans le corpus : {len(count)}")
+        print(freq.sort_values(by="term frequency", ascending=False).head(n))
+

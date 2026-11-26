@@ -106,3 +106,19 @@ for d in exemples.values():
 
 print()
 stats_auteur(corpus, input("Nom de l'auteur : ").strip())
+
+# ---- TD6 ----
+# test de la fonction search()
+passages = corpus.search("climate")
+print(f"\n{len(passages)} passage(s) pour 'climate' avec search :")
+for p in passages[:5]:
+    print("  ...", p, "...")
+
+# test de la fonction search() avec un mot qui n'est pas dans le corpus
+print(corpus.search("un chat"))
+
+# test de la fonction concorde()
+print(corpus.concorde("climate", 30))
+
+# test stats
+corpus.stats(10)
