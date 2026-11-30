@@ -129,9 +129,11 @@ class Corpus:
         # je récupère la _chaine_de_caractères
         chaine = self._get_chaine_de_caractères()
 
-        regex = re.compile(r".{0,30}\b" + re.escape(pattern) + r"\b.{0,30}", re.IGNORECASE)
-        # je renvoie les passages contenant le mot-clef entré en paramètre
-        resultats = regex.findall(chaine)
+        # je cherche seulement le mot-clef : si je mettais le contexte dans l'expression, il "consommerait" le texte
+        # et les occurrences proches (moins de 30 caractères) ne seraient pas trouvées
+        regex = re.compile(r"\b" + re.escape(pattern) + r"\b", re.IGNORECASE)
+        # pour chaque occurrence, je découpe le passage (30 caractères de chaque côté) avec les indices
+        resultats = [chaine[max(0, m.start() - 30):m.end() + 30] for m in regex.finditer(chaine)]
         return resultats
 
     def concorde(self, expression, taille_contexte):
@@ -139,9 +141,15 @@ class Corpus:
 
         chaine = self._get_chaine_de_caractères()
 
-        # Les parenthèses forment des groupes pour remplir chaque colonne du DataFrame, voir documentation 
-        regex = re.compile(r"(.{0," + str(taille_contexte) + r"}\b)" + "(" + re.escape(expression) + ")" + r"(\b.{0," + str(taille_contexte) + "})", re.IGNORECASE)
-        resultats = regex.findall(chaine)
+        # l'expression est une vraie expression régulière (ex : "projets?") ; (?:...) la regroupe pour que \b s'applique à toute l'expression
+        # comme pour search, le contexte n'est pas dans l'expression pour ne pas masquer les occurrences proches
+        regex = re.compile(r"\b(?:" + expression + r")\b", re.IGNORECASE)
+        resultats = []
+        for m in regex.finditer(chaine):
+            # je découpe le contexte gauche et le contexte droit avec les indices du motif trouvé
+            gauche = chaine[max(0, m.start() - taille_contexte):m.start()]
+            droit = chaine[m.end():m.end() + taille_contexte]
+            resultats.append((gauche, m.group(0), droit))
         tab_resultat = pd.DataFrame(resultats, columns=["Contexte Gauche", "Motif trouvé", "Contexte Droit"])
         return tab_resultat
 
@@ -186,6 +194,11 @@ class Corpus:
         freq = pd.DataFrame(list(count.items()), columns=[ "mot", "term frequency"])
         freq["document frequency"] = freq["mot"].map(nb_docs)
 
+        # je trie ici pour que le tableau retourné soit déjà classé par term frequency décroissante
+        freq = freq.sort_values(by="term frequency", ascending=False)
+
         print(f"Nombre de mots différents dans le corpus : {len(count)}")
-        print(freq.sort_values(by="term frequency", ascending=False).head(n))
+        print(freq.head(n))
+        # je retourne le tableau freq pour pouvoir le réutiliser (ex : freq.sort_values("document frequency"))
+        return freq
 
