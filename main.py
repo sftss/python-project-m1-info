@@ -1,9 +1,10 @@
-"""TD 3 à 5 : construction d'un corpus Hacker News + Arxiv, sauvegarde, stats et héritage"""
+"""TD 3 à 7 : corpus Hacker News + Arxiv, sauvegarde, stats, héritage et moteur de recherche"""
 import json, os, urllib.request, xmltodict
 from html import unescape
 from urllib.parse import urlencode
 from Corpus import Corpus
 from DocumentFactory import DocumentFactory
+from SearchEngine import SearchEngine
 
 THEMATIQUE = "climate"
 NB_DOCS = 50
@@ -122,3 +123,19 @@ print(corpus.concorde("climate", 30))
 
 # test stats
 corpus.stats(10)
+
+# TD7
+# les matrices sont construites à la création du moteur
+moteur = SearchEngine(corpus)
+print(f"\nMoteur de recherche : {len(moteur.vocab)} mots dans le vocabulaire")
+
+# recherche tant que l'utilisateur entre des mots-clefs (en anglais comme le corpus)
+while True:
+    requete = input("\nMots-clefs (entrée pour quitter) : ").strip()
+    if requete == "":
+        break
+    resultats = moteur.search(requete, 5)
+    if resultats.empty:
+        print("Aucun document")
+    else:
+        print(resultats[["id", "score", "source", "titre"]].to_string(index=False, max_colwidth=70))

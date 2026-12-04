@@ -2,7 +2,7 @@
 
 Construction et analyse d'un corpus de documents de Hacker News et d'Arxiv sur la thématique `climate`
 
-État actuel : TD 5 (version v1)
+État actuel : TD 7 (version v2)
 
 ## Installation et exécution
 
@@ -23,7 +23,8 @@ Supprimez `corpus.csv` pour retélécharger les données.
 | `DocumentFactory.py` | patron Factory : crée le bon type de document selon la source |
 | `Author.py` | un auteur et sa production (`id -> Document`) |
 | `Corpus.py` | ensemble des documents et des auteurs (Singleton), tris, `save` / `load` en CSV |
-| `main.py` | acquisition Hacker News + Arxiv, stats (TD 3), stats d'un auteur, démo TD 5 |
+| `SearchEngine.py` | moteur de recherche : vocabulaire, matrices TF et TFxIDF, recherche par mots-clefs |
+| `main.py` | acquisition Hacker News + Arxiv, stats (TD 3), stats d'un auteur, démos TD 5 à 7 |
 | `corpus.csv` | données sauvegardées |
 
 - Document.py, Author.py, Corpus.py : TD 3 & 4, complétés au TD 5 (héritage, Singleton)
@@ -38,6 +39,13 @@ Supprimez `corpus.csv` pour retélécharger les données.
 - `Corpus.add` n'a pas changé : grâce au polymorphisme il accepte les deux types de documents.
 - `Corpus` est un Singleton (via `__new__`) : `Corpus("x") is Corpus("y")` vaut `True`.
 - `DocumentFactory.create_document("Arxiv", ...)` est utilisé par `main.py` et par `Corpus.load`.
+
+## TD 7 : moteur de recherche
+
+- `SearchEngine(corpus)` construit `vocab`, `mat_TF` et `mat_TFxIDF` (matrices creuses `scipy`), sans `scikit-learn`.
+- Chaque document est indexé sur son titre et son texte (une seule fois s'ils sont identiques).
+- `search(mots_clefs, nb_documents)` classe les documents par similarité cosinus (TFxIDF) et retourne un `DataFrame`.
+- Le corpus étant en anglais, les requêtes doivent l'être aussi. Les chiffres et les lettres accentuées sont retirés par `nettoyer_texte`.
 
 ## Versions (tags Git)
 
