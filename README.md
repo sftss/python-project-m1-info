@@ -45,6 +45,7 @@ Supprimez `corpus.csv` pour retélécharger les données.
 - `SearchEngine(corpus)` construit `vocab`, `mat_TF` et `mat_TFxIDF` (matrices creuses `scipy`), sans `scikit-learn`.
 - Chaque document est indexé sur son titre et son texte (une seule fois s'ils sont identiques).
 - `search(mots_clefs, nb_documents)` classe les documents par similarité cosinus (TFxIDF) et retourne un `DataFrame`.
+- L'IDF est lissé (`log((1+N)/(1+df)) + 1`) m^eme si un mot présent dans tous les documents comme `climate` aurait un poids de 0 et la requête ne trouverait rien.
 - Le corpus étant en anglais, les requêtes doivent l'être aussi. Les chiffres et les lettres accentuées sont retirés par `nettoyer_texte`.
 
 ## Versions (tags Git)

@@ -74,10 +74,11 @@ class SearchEngine:
             infos["nb_documents"] = int(nb_documents[infos["id"]])
 
     def _calculer_idf(self):
-        """1.4 => idf = log(nb de documents / nb de documents contenant le mot)"""
+        """1.4 => idf lissé = log((1 + nb de documents) / (1 + nb de documents contenant le mot)) + 1"""
+        # J'avais climate dans tous les documents, donc je ne trouvais rien avec la requête "climate" parce que du coup idf = 0 pour ce mot. J'ai ajouté le +1 pour que ça marche même si le mot est dans tous les documents.
         idf = np.zeros(len(self.vocab))
         for infos in self.vocab.values():
-            idf[infos["id"]] = np.log(len(self.ids) / infos["nb_documents"])
+            idf[infos["id"]] = np.log((1 + len(self.ids)) / (1 + infos["nb_documents"])) + 1
         return idf
 
     def _vecteur_requete(self, mots_clefs):
