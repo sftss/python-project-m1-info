@@ -1,6 +1,7 @@
 import numpy as np, pandas as pd
 from scipy import sparse
 from scipy.sparse.linalg import norm
+from tqdm.auto import tqdm
 
 from Corpus import Corpus
 
@@ -51,7 +52,8 @@ class SearchEngine:
     def _construire_mat_TF(self, mots_par_doc):
         """1.2 => matrice creuse Documents x Mots avec le nombre d'occurrences"""
         lignes, colonnes, valeurs = [], [], []
-        for i, mots in enumerate(mots_par_doc):
+        # TD8 2.3 : compteur pour suivre la construction de la matrice Documents x Termes
+        for i, mots in enumerate(tqdm(mots_par_doc, desc="Matrice Documents x Termes")):
             count = {}
             for mot in mots:
                 count[mot] = count.get(mot, 0) + 1
