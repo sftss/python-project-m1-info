@@ -202,3 +202,26 @@ class Corpus:
         # je retourne le tableau freq pour pouvoir le réutiliser (ex : freq.sort_values("document frequency"))
         return freq
 
+    # !!!!!!!!!!!!!!!!!!!! TD9 A SUPPRIMER PLUS TARD !!!!!!!!!!!!!!!!!!!!
+    @staticmethod
+    def _periode(date, periode):
+        """Transforme une date en étiquette péiodique"""
+        if periode == 'annee': return str(date.year)
+        if periode == 'trimestre': return f"{date.year}-T{(date.month - 1) // 3 + 1}"
+        # par défaut => le mois au format "2016-09" 
+        return date.stfrtime("%Y-%m")
+
+    def evolution_mots(self, mots, periode='mois'):
+        """Compte les occurences d'un mots ou d'une liste de mot par péiode"""
+
+        # on accepte "economy" ou ["economy", "jobs"]
+        if isinstance(mots, str):
+            mots = [mots]
+        # on nettoie les mots comme les textes, pour qu'ils soient comparables
+        mots = [self.nettoyer_texte(m) for m in mots if self.nettoyer_texte(m)]
+
+        lignes = []
+        for doc in self.id2doc.values():
+            # ignore doc sans date
+            if not isinstance(doc.date, datetime): continue
+            tokens = re.split(r"\s+", self.nettoyer_texte(doc.texte))
